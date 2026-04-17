@@ -18,13 +18,16 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.generic import RedirectView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 admin.site.site_header = "ЗОБА Рівний-рівному — Адмін-панель"
 admin.site.site_title = "Рівний-рівному Адмінка"
 admin.site.index_title = "Управління контентом сайту"
+admin.site.site_url = "http://localhost:5173"
 
 urlpatterns = [
+    path('', RedirectView.as_view(url='/admin/', permanent=False)),
     path('admin/', admin.site.urls),
     
     # API endpoints

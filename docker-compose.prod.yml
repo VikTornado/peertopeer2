@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_DB=peertopeer
+      - POSTGRES_USER=p2p_user
+      - POSTGRES_PASSWORD=p2p_password
+    restart: always
+
+  backend:
+    build: 
+      context: ./backend
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000
+    volumes:
+      - static_volume:/app/static
+      - media_volume:/app/media
+    environment:
+      - DB_HOST=db
+      - DB_NAME=peertopeer
+      - DB_USER=p2p_user
+      - DB_PASSWORD=p2p_password
+      - DEBUG=False
+      - CORS_ALLOWED_ORIGINS=https://peertopeer.org.ua
+      - SECRET_KEY=generate_me_in_prod
+    depends_on:
+      - db
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    volumes:
+      - static_volume:/app/static
+      - media_volume:/app/media
+    restart: always
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
